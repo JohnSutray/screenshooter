@@ -509,6 +509,8 @@ class Capture:
     def __init__(self, buf, width, height, stride, fmt, scale):
         self.buf = buf  # bytearray, держим живым — на него смотрит cairo
         self.width, self.height, self.stride = width, height, stride
+        if fmt == 16 and sys.byteorder == "little":  # QImage::Format_RGBX8888 → BGRX for Cairo
+            buf[0::4], buf[2::4] = buf[2::4], buf[0::4]
         cfmt = cairo.FORMAT_ARGB32 if fmt in (5, 6) else cairo.FORMAT_RGB24
         if fmt == 5:  # QImage::Format_ARGB32 (не premultiplied) — приведём на месте
             _premultiply_inplace(buf, width, height, stride)
