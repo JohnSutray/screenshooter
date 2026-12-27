@@ -2,7 +2,7 @@
 """Screenshooter: Win+Shift+S-style screen snipping for KDE Plasma on Wayland.
 
 Flow:  hotkey -> the screen freezes -> drag a region -> the PNG goes to the clipboard
-       and a thumbnail pops up in the corner -> click it to open a frameless editor
+       and an optional thumbnail pops up in the corner -> click it to open a frameless editor
        (pen, arrow, rectangle, ellipse, text, select/move/resize, Ctrl+C, Ctrl+S).
 
 The app runs as a daemon (Gio.Application + D-Bus activation), so further calls of
@@ -127,6 +127,10 @@ DEFAULT_CONFIG = """[hotkeys]
 # Apply changes with: screenshooter install-hotkey
 region = Meta+Shift+S
 fullscreen = Shift+Print
+
+[capture]
+# Set to false to copy screenshots without showing the thumbnail.
+show_thumbnail = true
 """
 
 # Коды клавиш Qt (QKeySequence как int): модификаторы | клавиша.
@@ -225,6 +229,19 @@ def load_hotkeys():
     except Exception as e:
         print("Can't read %s: %s" % (CONFIG_PATH, e), file=sys.stderr)
     return keys
+
+
+def thumbnails_enabled():
+    import configparser
+
+    cp = configparser.ConfigParser(interpolation=None)
+    try:
+        cp.read(CONFIG_PATH, encoding="utf-8")
+        return cp.getboolean("capture", "show_thumbnail", fallback=True)
+    except (OSError, configparser.Error, ValueError) as e:
+        print("Can't read %s: %s" % (CONFIG_PATH, e), file=sys.stderr)
+        return True
+
 
 THUMB_MAX_W, THUMB_MAX_H = 360, 220
 THUMB_TIMEOUT_MS = 7000
@@ -1929,6 +1946,8 @@ class App(Gtk.Application):
     def show_thumbnail(self, shot, monitor):
         if self.thumbnail is not None:
             self.thumbnail.dismiss()
+        if not thumbnails_enabled():
+            return
         self.thumbnail = Thumbnail(self, shot, monitor)
         self.thumbnail.present()
 
