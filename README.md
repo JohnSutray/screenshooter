@@ -95,6 +95,17 @@ screenshooter install-hotkey
 F13 to F24 are handled too. The default keymap sends `XF86Launch5` and similar for them,
 and Screenshooter registers whatever your keyboard actually produces.
 
+To copy screenshots without the thumbnail, set `show_thumbnail` to `false` in
+`~/.config/screenshooter.conf`. Add the `[capture]` section if it's missing.
+
+```ini
+[capture]
+show_thumbnail = false
+```
+
+The change applies to the next screenshot. Set it back to `true` (the default)
+to show the thumbnail and click it to open the editor.
+
 ## How it works
 
 - `src/screenshooter.py`: the whole app in Python, GTK4 and cairo. It runs as a background
